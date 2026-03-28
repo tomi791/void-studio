@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Void Studio – Brand identity, digital design, and visual systems for founders who refuse to blend in." />
+  <meta property="og:title" content="Void Studio" />
+  <meta property="og:description" content="We build what others can't imagine. Logos, websites, branding." />
+  <meta property="og:type" content="website" />
+  <title>Void Studio — Design Agency</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <!-- Three.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: {
+              bg:         '#0A0A0A',
+              surface:    '#111111',
+              border:     '#1F1F1F',
+              text:       '#F5F5F5',
+              muted:      '#737373',
+              accent:     '#00FFE0',
+              'accent-dim': 'rgba(0,255,224,0.08)',
+            }
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            body:    ['"DM Sans"',       'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: #0A0A0A; color: #F5F5F5; font-family: 'DM Sans', sans-serif; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0A0A0A; }
+    ::-webkit-scrollbar-thumb { background: #1F1F1F; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00FFE0; }
+
+    /* ── Hero clip-path wipe-in ── */
+    @keyframes wipeIn {
+      from { clip-path: inset(0 100% 0 0); opacity: 0; }
+      to   { clip-path: inset(0 0%   0 0); opacity: 1; }
+    }
+    .hero-line {
+      display: block;
+      clip-path: inset(0 100% 0 0);
+      opacity: 0;
+    }
+    .hero-line.animated {
+      animation: wipeIn 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* ── Scroll indicator ── */
+    @keyframes scrollDot {
+      0%   { transform: translateY(0);    opacity: 1; }
+      80%  { transform: translateY(18px); opacity: 0; }
+      81%  { transform: translateY(0);    opacity: 0; }
+      100% { transform: translateY(0);    opacity: 1; }
+    }
+    .scroll-dot { animation: scrollDot 2s ease-in-out infinite; }
+
+    /* ── Scroll-reveal base states ── */
+    [data-animate] {
+      opacity: 0;
+      transition: opacity 600ms cubic-bezier(0.16,1,0.3,1),
+                  transform 600ms cubic-bezier(0.16,1,0.3,1);
+    }
+    [data-animate="fade-up"]    { transform: translateY(24px); }
+    [data-animate="fade-left"]  { transform: translateX(-32px); }
+    [data-animate="fade-right"] { transform: translateX(32px); }
+    [data-animate="fade-scale"] { transform: scale(0.96); }
+    [data-animate].revealed     { opacity: 1; transform: none; }
+
+    /* ── Nav ── */
+    #main-nav { transition: background 300ms, border-color 300ms, backdrop-filter 300ms; }
+    #main-nav.scrolled {
+      background: rgba(10,10,10,0.92) !important;
+      backdrop-filter: blur(12px);
+      border-bottom-color: #1F1F1F !important;
+    }
+
+    /* ── Nav link underline ── */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 100%; height: 1px;
+      background: #00FFE0;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 300ms cubic-bezier(0.16,1,0.3,1);
+    }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    /* ── Mobile menu ── */
+    #mobile-menu {
+      transition: opacity 300ms, visibility 300ms;
+      opacity: 0; visibility: hidden;
+    }
+    #mobile-menu.open { opacity: 1; visibility: visible; }
+
+    /* ── Service cards ── */
+    .service-card {
+      border-left: 4px solid transparent;
+      transition: border-color 300ms, background 300ms, transform 300ms cubic-bezier(0.16,1,0.3,1);
+    }
+    .service-card:hover {
+      border-left-color: #00FFE0;
+      background: #111111;
+      transform: translateX(8px);
+    }
+    .service-arrow {
+      transition: transform 300ms cubic-bezier(0.16,1,0.3,1);
+    }
+    .service-card:hover .service-arrow { transform: translateX(6px); }
+
+    /* ── Portfolio cards ── */
+    .portfolio-card { overflow: hidden; position: relative; }
+    .portfolio-overlay {
+      position: absolute; inset: 0;
+      background: rgba(10,10,10,0.75);
+      opacity: 0;
+      transition: opacity 300ms;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+    }
+    .portfolio-card:hover .portfolio-overlay { opacity: 1; }
+    .portfolio-info { transform: translateY(12px); transition: transform 300ms cubic-bezier(0.16,1,0.3,1); }
+    .portfolio-card:hover .portfolio-info { transform: translateY(0); }
+    .portfolio-bottom-line {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 2px; background: #00FFE0;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 400ms cubic-bezier(0.16,1,0.3,1);
+    }
+    .portfolio-card:hover .portfolio-bottom-line { transform: scaleX(1); }
+
+    /* ── About accent underline ── */
+    .accent-underline {
+      background-image: linear-gradient(to right, #00FFE0, #00FFE0);
+      background-size: 100% 2px;
+      background-position: 0 100%;
+      background-repeat: no-repeat;
+      padding-bottom: 2px;
+    }
+
+    /* ── Contact inputs ── */
+    .form-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #1F1F1F;
+      color: #F5F5F5;
+      width: 100%;
+      padding: 0.75rem 0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      min-height: 48px;
+      transition: border-color 300ms;
+    }
+    .form-input:focus { border-bottom-color: #00FFE0; }
+    .form-input::placeholder { color: #737373; }
+    .form-input.error { border-bottom-color: #FF4444; }
+    .form-input option { background: #111111; color: #F5F5F5; }
+
+    /* ── CTA Button ── */
+    .btn-accent {
+      position: relative; overflow: hidden;
+      border: 1px solid #00FFE0;
+      color: #00FFE0;
+      transition: color 300ms;
+    }
+    .btn-accent::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: #00FFE0;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 300ms cubic-bezier(0.16,1,0.3,1);
+      z-index: 0;
+    }
+    .btn-accent:hover::before { transform: scaleX(1); }
+    .btn-accent:hover { color: #0A0A0A; }
+    .btn-accent span { position: relative; z-index: 1; }
+
+    /* ── Footer social hover ── */
+    .social-icon { transition: color 300ms; }
+    .social-icon:hover { color: #00FFE0; }
+
+    /* ── Hero Shader ── */
+    #hero-shader-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+    #hero-shader-canvas canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    /* Gradient overlay for text readability */
+    #hero-shader-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(to bottom,
+          rgba(10,10,10,0.55) 0%,
+          rgba(10,10,10,0.35) 40%,
+          rgba(10,10,10,0.65) 100%
+        );
+    }
+
+    /* ── Reduced motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-line, [data-animate], .scroll-dot,
+      .service-card, .portfolio-overlay, .btn-accent::before { transition: none !important; animation: none !important; }
+      .hero-line { clip-path: none !important; opacity: 1 !important; }
+      [data-animate] { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-void-bg text-void-text font-body antialiased">
+
+  <!-- ═══════════════════════════════════════════
+       NAVIGATION
+  ════════════════════════════════════════════ -->
+  <nav id="main-nav" class="fixed top-0 w-full z-50 border-b border-transparent px-6 md:px-12 lg:px-20">
+    <div class="max-w-7xl mx-auto flex items-center justify-between h-16 md:h-20">
+
+      <!-- Wordmark -->
+      <a href="#hero" class="font-display font-700 text-xl text-void-text tracking-tight" aria-label="Void Studio – Startseite">
+        VOID<span class="text-void-accent">·</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#work"     class="nav-link font-display font-500 text-sm tracking-widest uppercase text-void-muted hover:text-void-text transition-colors">Work</a>
+        <a href="#services" class="nav-link font-display font-500 text-sm tracking-widest uppercase text-void-muted hover:text-void-text transition-colors">Services</a>
+        <a href="#contact"  class="nav-link font-display font-500 text-sm tracking-widest uppercase text-void-muted hover:text-void-text transition-colors">Contact</a>
+        <a href="#contact" class="btn-accent font-display font-600 text-sm tracking-wider uppercase px-5 py-2.5">
+          <span>Let's Talk</span>
+        </a>
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button id="menu-btn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-menu"
+              class="md:hidden flex flex-col justify-center items-center w-11 h-11 gap-1.5">
+        <span class="hamburger-line block w-6 h-px bg-void-text transition-all duration-300"></span>
+        <span class="hamburger-line block w-6 h-px bg-void-text transition-all duration-300"></span>
+        <span class="hamburger-line block w-4 h-px bg-void-text transition-all duration-300"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobile-menu" class="fixed inset-0 z-40 bg-void-bg flex flex-col justify-center items-center gap-10" role="dialog" aria-modal="true" aria-label="Navigation">
+    <a href="#work"     class="font-display font-700 text-4xl text-void-text hover:text-void-accent transition-colors" onclick="closeMenu()">Work</a>
+    <a href="#services" class="font-display font-700 text-4xl text-void-text hover:text-void-accent transition-colors" onclick="closeMenu()">Services</a>
+    <a href="#contact"  class="font-display font-700 text-4xl text-void-text hover:text-void-accent transition-colors" onclick="closeMenu()">Contact</a>
+    <a href="#contact" class="btn-accent font-display font-600 text-lg tracking-wider uppercase px-8 py-4 mt-4" onclick="closeMenu()">
+      <span>Let's Talk</span>
+    </a>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════
+       HERO
+  ════════════════════════════════════════════ -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center px-6 md:px-12 lg:px-20 overflow-hidden">
+
+    <!-- Shader animation background -->
+    <div id="hero-shader-canvas" aria-hidden="true"></div>
+    <!-- Gradient overlay -->
+    <div id="hero-shader-overlay" aria-hidden="true"></div>
+
+    <div class="relative z-10 max-w-7xl w-full py-32 md:py-0">
+
+      <!-- Eyebrow -->
+      <p class="hero-line font-display font-500 text-xs tracking-[0.2em] uppercase mb-8" style="animation-delay: 0ms; color: rgba(245,245,245,0.6);">
+        Design Studio &nbsp;—&nbsp; Est. 2024
+      </p>
+
+      <!-- Headline -->
+      <h1 class="font-display font-700 leading-[0.95] tracking-tight mb-8 text-white" style="font-size: clamp(3rem, 9vw, 7.5rem);">
+        <span class="hero-line block" style="animation-delay: 120ms;">WE BUILD</span>
+        <span class="hero-line block" style="animation-delay: 240ms;">WHAT OTHERS</span>
+        <span class="hero-line block text-void-accent" style="animation-delay: 360ms;">CAN'T IMAGINE.</span>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="hero-line font-body text-lg md:text-xl max-w-lg leading-relaxed mb-12" style="animation-delay: 500ms; color: rgba(245,245,245,0.65);">
+        Brand identity, digital design, and visual systems for founders who refuse to blend in.
+      </p>
+
+      <!-- CTA Row -->
+      <div class="hero-line flex flex-col sm:flex-row items-start sm:items-center gap-6" style="animation-delay: 620ms;">
+        <a href="#work" class="btn-accent font-display font-600 text-sm tracking-wider uppercase px-8 py-4 inline-flex items-center gap-3">
+          <span>See Our Work</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="relative z-10">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+
+        <!-- Scroll indicator -->
+        <div class="flex items-center gap-3" aria-hidden="true" style="color: rgba(245,245,245,0.5);">
+          <div class="relative w-px h-10 overflow-hidden" style="background: rgba(255,255,255,0.15);">
+            <div class="scroll-dot absolute top-0 left-0 w-full h-3 bg-void-accent rounded-full"></div>
+          </div>
+          <span class="font-display text-xs tracking-widest uppercase">Scroll</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       SERVICES
+  ════════════════════════════════════════════ -->
+  <section id="services" class="px-6 md:px-12 lg:px-20 py-28 md:py-40 border-t border-void-border">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 md:gap-24">
+
+      <!-- Left sticky -->
+      <div class="md:sticky md:top-32 md:self-start">
+        <p class="font-display font-500 text-xs tracking-[0.2em] uppercase text-void-accent mb-6" data-animate="fade-left" data-animate-delay="0">
+          What We Do
+        </p>
+        <h2 class="font-display font-700 leading-tight mb-6" style="font-size: clamp(2rem, 4vw, 3rem);" data-animate="fade-left" data-animate-delay="100">
+          Design that works as hard as you do.
+        </h2>
+        <p class="font-body text-void-muted leading-relaxed max-w-sm" data-animate="fade-left" data-animate-delay="200">
+          We don't do templates or shortcuts. Every project is built from first principles — to make your brand impossible to ignore.
+        </p>
+      </div>
+
+      <!-- Right: Service cards -->
+      <div class="flex flex-col divide-y divide-void-border">
+
+        <div class="service-card py-8 px-4 cursor-default" data-animate="fade-up" data-animate-delay="0">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="font-display font-500 text-xs text-void-muted tracking-widest uppercase mb-3">01</p>
+              <h3 class="font-display font-700 text-2xl mb-2">Logo Design</h3>
+              <p class="font-body text-void-muted text-sm">Mark, wordmark, and identity systems</p>
+            </div>
+            <svg class="service-arrow mt-1 shrink-0 ml-4 text-void-muted" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="service-card py-8 px-4 cursor-default" data-animate="fade-up" data-animate-delay="100">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="font-display font-500 text-xs text-void-muted tracking-widest uppercase mb-3">02</p>
+              <h3 class="font-display font-700 text-2xl mb-2">Web Design</h3>
+              <p class="font-body text-void-muted text-sm">Marketing sites and digital experiences</p>
+            </div>
+            <svg class="service-arrow mt-1 shrink-0 ml-4 text-void-muted" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="service-card py-8 px-4 cursor-default" data-animate="fade-up" data-animate-delay="200">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="font-display font-500 text-xs text-void-muted tracking-widest uppercase mb-3">03</p>
+              <h3 class="font-display font-700 text-2xl mb-2">Brand Strategy</h3>
+              <p class="font-body text-void-muted text-sm">Visual language, guidelines, and positioning</p>
+            </div>
+            <svg class="service-arrow mt-1 shrink-0 ml-4 text-void-muted" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       WORK / PORTFOLIO
+  ════════════════════════════════════════════ -->
+  <section id="work" class="px-6 md:px-12 lg:px-20 py-28 md:py-40 border-t border-void-border">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- Heading row -->
+      <div class="flex items-end justify-between mb-12 md:mb-16">
+        <div>
+          <p class="font-display font-500 text-xs tracking-[0.2em] uppercase text-void-accent mb-4" data-animate="fade-up" data-animate-delay="0">
+            Selected Work
+          </p>
+          <h2 class="font-display font-700 leading-tight" style="font-size: clamp(2rem, 4vw, 3rem);" data-animate="fade-up" data-animate-delay="100">
+            Projects we're proud of.
+          </h2>
+        </div>
+        <a href="#contact" class="hidden md:inline-flex items-center gap-2 font-display font-500 text-sm text-void-muted hover:text-void-accent transition-colors nav-link" data-animate="fade-up" data-animate-delay="200">
+          View All
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Asymmetric Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+
+        <!-- Large: col-span-2 -->
+        <div class="portfolio-card md:col-span-2 aspect-video rounded-sm" style="background: #151515;" data-animate="fade-scale" data-animate-delay="0">
+          <div class="portfolio-overlay rounded-sm">
+            <div class="portfolio-info">
+              <p class="font-display font-500 text-xs tracking-widest uppercase text-void-accent mb-1">Brand Identity</p>
+              <p class="font-display font-700 text-2xl text-void-text">Nexus</p>
+            </div>
+          </div>
+          <div class="portfolio-bottom-line rounded-b-sm"></div>
+          <!-- Placeholder content -->
+          <div class="w-full h-full flex items-center justify-center" aria-hidden="true">
+            <span class="font-display font-700 text-6xl" style="color: rgba(245,245,245,0.04);">NX</span>
+          </div>
+        </div>
+
+        <!-- Small -->
+        <div class="portfolio-card aspect-square rounded-sm" style="background: #131313;" data-animate="fade-scale" data-animate-delay="100">
+          <div class="portfolio-overlay rounded-sm">
+            <div class="portfolio-info">
+              <p class="font-display font-500 text-xs tracking-widest uppercase text-void-accent mb-1">Web Design</p>
+              <p class="font-display font-700 text-xl text-void-text">Strata</p>
+            </div>
+          </div>
+          <div class="portfolio-bottom-line rounded-b-sm"></div>
+          <div class="w-full h-full flex items-center justify-center" aria-hidden="true">
+            <span class="font-display font-700 text-5xl" style="color: rgba(245,245,245,0.04);">ST</span>
+          </div>
+        </div>
+
+        <!-- Small -->
+        <div class="portfolio-card aspect-square rounded-sm" style="background: #161616;" data-animate="fade-scale" data-animate-delay="150">
+          <div class="portfolio-overlay rounded-sm">
+            <div class="portfolio-info">
+              <p class="font-display font-500 text-xs tracking-widest uppercase text-void-accent mb-1">Logo & Type</p>
+              <p class="font-display font-700 text-xl text-void-text">Lumen</p>
+            </div>
+          </div>
+          <div class="portfolio-bottom-line rounded-b-sm"></div>
+          <div class="w-full h-full flex items-center justify-center" aria-hidden="true">
+            <span class="font-display font-700 text-5xl" style="color: rgba(245,245,245,0.04);">LM</span>
+          </div>
+        </div>
+
+        <!-- Large: col-span-2 -->
+        <div class="portfolio-card md:col-span-2 aspect-video rounded-sm" style="background: #121212;" data-animate="fade-scale" data-animate-delay="200">
+          <div class="portfolio-overlay rounded-sm">
+            <div class="portfolio-info">
+              <p class="font-display font-500 text-xs tracking-widest uppercase text-void-accent mb-1">Brand System</p>
+              <p class="font-display font-700 text-2xl text-void-text">Vela</p>
+            </div>
+          </div>
+          <div class="portfolio-bottom-line rounded-b-sm"></div>
+          <div class="w-full h-full flex items-center justify-center" aria-hidden="true">
+            <span class="font-display font-700 text-6xl" style="color: rgba(245,245,245,0.04);">VL</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Mobile view all -->
+      <div class="mt-10 text-center md:hidden" data-animate="fade-up" data-animate-delay="0">
+        <a href="#contact" class="inline-flex items-center gap-2 font-display font-500 text-sm text-void-muted hover:text-void-accent transition-colors">
+          View All Work
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       ABOUT
+  ════════════════════════════════════════════ -->
+  <section id="about" class="px-6 md:px-12 lg:px-20 py-28 md:py-40 border-t border-void-border">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-5 gap-16 md:gap-24 items-center">
+
+      <!-- Left 60% -->
+      <div class="md:col-span-3 relative" data-animate="fade-left" data-animate-delay="0">
+        <!-- Ghost number -->
+        <div aria-hidden="true" class="absolute -top-8 -left-4 font-display font-700 select-none pointer-events-none" style="font-size: clamp(6rem, 15vw, 12rem); color: rgba(255,255,255,0.025); line-height:1;">04</div>
+        <p class="font-display font-500 text-xs tracking-[0.2em] uppercase text-void-accent mb-6">About Us</p>
+        <h2 class="font-display font-700 leading-tight relative z-10" style="font-size: clamp(1.75rem, 3.5vw, 2.75rem);">
+          We design for brands that want to be
+          <span class="accent-underline text-void-text">remembered</span>,
+          not just recognized.
+        </h2>
+      </div>
+
+      <!-- Right 40% -->
+      <div class="md:col-span-2" data-animate="fade-right" data-animate-delay="100">
+        <p class="font-body text-void-muted leading-relaxed mb-5">
+          Void Studio is a boutique design practice focused on building brands with depth. We work with founders, startups, and established businesses who understand that great design is a competitive advantage.
+        </p>
+        <p class="font-body text-void-muted leading-relaxed mb-12">
+          Every project starts with understanding your market, your audience, and your ambition — then translating that into a visual language that's unmistakably yours.
+        </p>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-6 border-t border-void-border pt-8">
+          <div>
+            <p class="font-display font-700 text-3xl text-void-text mb-1">48</p>
+            <p class="font-body text-xs text-void-muted uppercase tracking-wider">Projects</p>
+          </div>
+          <div>
+            <p class="font-display font-700 text-3xl text-void-text mb-1">12</p>
+            <p class="font-body text-xs text-void-muted uppercase tracking-wider">Industries</p>
+          </div>
+          <div>
+            <p class="font-display font-700 text-3xl text-void-text mb-1">4</p>
+            <p class="font-body text-xs text-void-muted uppercase tracking-wider">Years</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       CONTACT
+  ════════════════════════════════════════════ -->
+  <section id="contact" class="px-6 md:px-12 lg:px-20 py-28 md:py-40 bg-void-surface border-t border-void-border">
+    <div class="max-w-2xl mx-auto text-center">
+
+      <p class="font-display font-500 text-xs tracking-[0.2em] uppercase text-void-accent mb-6" data-animate="fade-up" data-animate-delay="0">
+        Start a Project
+      </p>
+      <h2 class="font-display font-700 leading-tight mb-5" style="font-size: clamp(2rem, 5vw, 3.5rem);" data-animate="fade-up" data-animate-delay="100">
+        Got something<br>in mind?
+      </h2>
+      <p class="font-body text-void-muted leading-relaxed mb-14" data-animate="fade-up" data-animate-delay="200">
+        We take on a limited number of projects each quarter.<br>Tell us about yours.
+      </p>
+
+      <!-- Form -->
+      <form id="contact-form" novalidate class="text-left space-y-8" data-animate="fade-up" data-animate-delay="300">
+
+        <div class="grid sm:grid-cols-2 gap-8">
+          <div>
+            <label for="name" class="font-display font-500 text-xs tracking-widest uppercase text-void-muted block mb-2">Name</label>
+            <input id="name" name="name" type="text" class="form-input" placeholder="Your name" autocomplete="name" required />
+            <p class="error-msg hidden font-body text-xs text-[#FF4444] mt-1">Please enter your name.</p>
+          </div>
+          <div>
+            <label for="email" class="font-display font-500 text-xs tracking-widest uppercase text-void-muted block mb-2">Email</label>
+            <input id="email" name="email" type="email" class="form-input" placeholder="you@company.com" autocomplete="email" required />
+            <p class="error-msg hidden font-body text-xs text-[#FF4444] mt-1">Please enter a valid email.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="project-type" class="font-display font-500 text-xs tracking-widest uppercase text-void-muted block mb-2">Project Type</label>
+          <select id="project-type" name="project-type" class="form-input" required>
+            <option value="" disabled selected>Select a service</option>
+            <option value="logo">Logo Design</option>
+            <option value="web">Web Design</option>
+            <option value="brand">Brand Strategy</option>
+            <option value="other">Other</option>
+          </select>
+          <p class="error-msg hidden font-body text-xs text-[#FF4444] mt-1">Please select a project type.</p>
+        </div>
+
+        <div>
+          <label for="message" class="font-display font-500 text-xs tracking-widest uppercase text-void-muted block mb-2">Message</label>
+          <textarea id="message" name="message" class="form-input resize-none" placeholder="Tell us about your project..." rows="4" required style="min-height: 120px;"></textarea>
+          <p class="error-msg hidden font-body text-xs text-[#FF4444] mt-1">Please add a message.</p>
+        </div>
+
+        <button type="submit" class="btn-accent font-display font-600 text-sm tracking-wider uppercase px-8 py-4 w-full sm:w-auto inline-flex items-center justify-center gap-3">
+          <span>Send It</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="relative z-10">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <!-- Success message -->
+        <p id="form-success" class="hidden font-body text-void-accent text-sm mt-4 text-center" role="status">
+          Message sent! We'll be in touch soon.
+        </p>
+
+      </form>
+
+      <!-- Alternate contact -->
+      <div class="mt-16 pt-10 border-t border-void-border flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8" data-animate="fade-up" data-animate-delay="0">
+        <a href="mailto:studio@voidstudio.com" class="font-body text-sm text-void-muted hover:text-void-accent transition-colors">studio@voidstudio.com</a>
+        <span class="text-void-border hidden sm:inline" aria-hidden="true">·</span>
+        <a href="https://instagram.com/voidstudio" target="_blank" rel="noopener noreferrer" class="font-body text-sm text-void-muted hover:text-void-accent transition-colors">@voidstudio</a>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════ -->
+  <footer class="px-6 md:px-12 lg:px-20 py-8 border-t border-void-border">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+
+      <!-- Wordmark -->
+      <a href="#hero" class="font-display font-700 text-sm text-void-muted hover:text-void-text transition-colors" aria-label="Void Studio – Zurück nach oben">
+        VOID<span class="text-void-accent">·</span>
+      </a>
+
+      <!-- Copyright -->
+      <p class="font-body text-xs text-void-muted text-center">
+        © 2024 Void Studio. All rights reserved.
+      </p>
+
+      <!-- Social icons -->
+      <div class="flex items-center gap-5">
+
+        <!-- Instagram -->
+        <a href="https://instagram.com/voidstudio" target="_blank" rel="noopener noreferrer" aria-label="Void Studio auf Instagram" class="social-icon text-void-muted w-11 h-11 flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/>
+          </svg>
+        </a>
+
+        <!-- LinkedIn -->
+        <a href="https://linkedin.com/company/voidstudio" target="_blank" rel="noopener noreferrer" aria-label="Void Studio auf LinkedIn" class="social-icon text-void-muted w-11 h-11 flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/>
+            <rect x="2" y="9" width="4" height="12"/>
+            <circle cx="4" cy="4" r="2"/>
+          </svg>
+        </a>
+
+        <!-- Behance -->
+        <a href="https://behance.net/voidstudio" target="_blank" rel="noopener noreferrer" aria-label="Void Studio auf Behance" class="social-icon text-void-muted w-11 h-11 flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7.5 11.5c.8 0 1.4-.6 1.4-1.4S8.3 8.7 7.5 8.7H4.8v2.8h2.7zm.3 2.8H4.8v3.2H7.8c.9 0 1.6-.7 1.6-1.6s-.7-1.6-1.6-1.6zM2 6h7c2.1 0 3.8 1.7 3.8 3.8 0 1.1-.5 2.1-1.3 2.8.9.6 1.5 1.6 1.5 2.8C13 17.4 11.4 19 9.3 19H2V6zm13.5 5h5.8c-.2-1.2-1.3-2-2.9-2s-2.7.8-2.9 2zm5.8 2H15.5c.2 1.3 1.3 2.2 2.9 2.2 1 0 1.8-.4 2.3-1.1l1.5 1c-.8 1.2-2.2 1.9-3.8 1.9-2.8 0-4.9-2.1-4.9-4.8s2.1-4.8 4.9-4.8 4.9 2.1 4.9 4.8c0 .3 0 .6-.1.8zM15 7h6v1.5h-6V7z"/>
+          </svg>
+        </a>
+
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ═══════════════════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════════════════════ -->
+  <script>
+    // ── Reduced motion check ──
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ── Hero Shader Animation (Three.js) ──
+    ;(function initShader() {
+      const container = document.getElementById('hero-shader-canvas');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const vertexShader = `
+        void main() {
+          gl_Position = vec4(position, 1.0);
+        }
+      `;
+
+      const fragmentShader = `
+        #define TWO_PI 6.2831853072
+        #define PI 3.14159265359
+
+        precision highp float;
+        uniform vec2 resolution;
+        uniform float time;
+
+        void main(void) {
+          vec2 uv = (gl_FragCoord.xy * 2.0 - resolution.xy) / min(resolution.x, resolution.y);
+          float t = time * 0.05;
+          float lineWidth = 0.002;
+
+          vec3 color = vec3(0.0);
+          for(int j = 0; j < 3; j++){
+            for(int i = 0; i < 5; i++){
+              color[j] += lineWidth * float(i*i) / abs(
+                fract(t - 0.01 * float(j) + float(i) * 0.01) * 5.0
+                - length(uv)
+                + mod(uv.x + uv.y, 0.2)
+              );
+            }
+          }
+
+          gl_FragColor = vec4(color[0], color[1], color[2], 1.0);
+        }
+      `;
+
+      const camera = new THREE.Camera();
+      camera.position.z = 1;
+
+      const scene = new THREE.Scene();
+      const geometry = new THREE.PlaneGeometry(2, 2);
+
+      const uniforms = {
+        time:       { type: 'f',  value: 1.0 },
+        resolution: { type: 'v2', value: new THREE.Vector2() },
+      };
+
+      const material = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader,
+        fragmentShader,
+      });
+
+      scene.add(new THREE.Mesh(geometry, material));
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      function resize() {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        renderer.setSize(w, h);
+        uniforms.resolution.value.x = renderer.domElement.width;
+        uniforms.resolution.value.y = renderer.domElement.height;
+      }
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      let animId;
+      if (reducedMotion) {
+        // Render a single static frame
+        uniforms.time.value = 42;
+        renderer.render(scene, camera);
+      } else {
+        function animate() {
+          animId = requestAnimationFrame(animate);
+          uniforms.time.value += 0.05;
+          renderer.render(scene, camera);
+        }
+        animate();
+      }
+    })();
+
+    // ── Hero clip-path animation ──
+    if (!reducedMotion) {
+      const heroLines = document.querySelectorAll('.hero-line');
+      heroLines.forEach(line => {
+        const delay = parseInt(line.style.animationDelay) || 0;
+        setTimeout(() => line.classList.add('animated'), delay);
+      });
+    } else {
+      document.querySelectorAll('.hero-line').forEach(el => {
+        el.style.clipPath = 'none';
+        el.style.opacity = '1';
+      });
+    }
+
+    // ── Nav scroll behavior ──
+    const nav = document.getElementById('main-nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 80);
+    }, { passive: true });
+
+    // ── Mobile menu ──
+    const menuBtn   = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const hamburgerLines = menuBtn.querySelectorAll('.hamburger-line');
+    let menuOpen = false;
+
+    function openMenu() {
+      menuOpen = true;
+      mobileMenu.classList.add('open');
+      menuBtn.setAttribute('aria-expanded', 'true');
+      hamburgerLines[0].style.transform = 'translateY(6px) rotate(45deg)';
+      hamburgerLines[1].style.transform = 'translateY(-6px) rotate(-45deg)';
+      hamburgerLines[2].style.opacity   = '0';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      hamburgerLines[0].style.transform = '';
+      hamburgerLines[1].style.transform = '';
+      hamburgerLines[2].style.opacity   = '1';
+      document.body.style.overflow = '';
+    }
+
+    menuBtn.addEventListener('click', () => menuOpen ? closeMenu() : openMenu());
+
+    // Close menu on outside click
+    mobileMenu.addEventListener('click', e => {
+      if (e.target === mobileMenu) closeMenu();
+    });
+
+    // Close on Escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menuOpen) closeMenu();
+    });
+
+    // ── IntersectionObserver scroll reveals ──
+    if (!reducedMotion) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const el    = entry.target;
+            const delay = parseInt(el.dataset.animateDelay) || 0;
+            setTimeout(() => el.classList.add('revealed'), delay);
+            observer.unobserve(el);
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+      document.querySelectorAll('[data-animate]').forEach(el => {
+        observer.observe(el);
+      });
+    } else {
+      document.querySelectorAll('[data-animate]').forEach(el => {
+        el.style.opacity  = '1';
+        el.style.transform = 'none';
+      });
+    }
+
+    // ── Contact form validation ──
+    const form = document.getElementById('contact-form');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+
+      // Reset errors
+      form.querySelectorAll('.form-input').forEach(input => input.classList.remove('error'));
+      form.querySelectorAll('.error-msg').forEach(msg => msg.classList.add('hidden'));
+
+      // Validate each field
+      const fields = [
+        { id: 'name',         check: v => v.trim().length > 0 },
+        { id: 'email',        check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+        { id: 'project-type', check: v => v !== '' },
+        { id: 'message',      check: v => v.trim().length > 0 },
+      ];
+
+      fields.forEach(({ id, check }) => {
+        const input = document.getElementById(id);
+        const errorEl = input.parentElement.querySelector('.error-msg');
+        if (!check(input.value)) {
+          input.classList.add('error');
+          if (errorEl) errorEl.classList.remove('hidden');
+          valid = false;
+        }
+      });
+
+      if (valid) {
+        // Show success (in production: send to backend/form service)
+        form.style.opacity = '0.5';
+        form.style.pointerEvents = 'none';
+        document.getElementById('form-success').classList.remove('hidden');
+      }
+    });
+  </script>
+
+</body>
+</html>
